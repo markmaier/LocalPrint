@@ -1,6 +1,8 @@
 package org.localprint.android;
 
+import android.content.Context;
 import org.json.*;
+import org.localprint.R;
 import org.localprint.core.PrintOptions;
 import java.util.regex.*;
 
@@ -10,19 +12,20 @@ public final class Profile {
     public final int qpdl, header1, header2, header3;
     public final boolean fixedWidth;
     public final double marginX,marginY;
-    public Profile(JSONObject j) throws JSONException {
+    public Profile(JSONObject j) throws JSONException { this(null, j); }
+    public Profile(Context c, JSONObject j) throws JSONException {
         id=j.getString("id");name=j.getString("name");engine=j.getString("engine");
-        source=j.optString("source","Встроенный");
+        source=j.optString("source",msg(c,R.string.profile_source_builtin,"Built-in"));
         qpdl=j.optInt("qpdl",3);header1=j.optInt("header1",0);header2=j.optInt("header2",0);header3=j.optInt("header3",1);
         fixedWidth=j.optBoolean("fixedWidth",false);
         marginX=j.optDouble("marginX",10.75);marginY=j.optDouble("marginY",15);
         if(!id.matches("[A-Za-z0-9_.-]{1,100}") || name.length()>150
             || !(engine.equals("spl")||engine.equals("pcl5")||engine.equals("ps")||engine.equals("pdf")))
-            throw new JSONException("Профиль содержит неподдерживаемый движок или имя");
+            throw new JSONException(msg(c,R.string.err_profile_unsupported_engine_or_name,"Profile contains an unsupported engine or name"));
         if(qpdl<1||qpdl>3||header1<0||header1>255||header2<0||header2>255||header3<0||header3>255)
-            throw new JSONException("Этот вариант SPL пока не поддерживается");
+            throw new JSONException(msg(c,R.string.err_profile_unsupported_spl,"This SPL variant is not yet supported"));
         if(!Double.isFinite(marginX)||!Double.isFinite(marginY)||marginX<0||marginX>36||marginY<0||marginY>36)
-            throw new JSONException("Некорректные поля профиля");
+            throw new JSONException(msg(c,R.string.err_profile_invalid_margins,"Invalid profile margins"));
     }
     public JSONObject json() throws JSONException {
         return new JSONObject().put("id",id).put("name",name).put("engine",engine).put("source",source)
@@ -33,23 +36,25 @@ public final class Profile {
         o.marginXPoints=marginX;o.marginYPoints=marginY;
         o.dpi=engine.equals("spl")?600:300;return o;
     }
-    public static Profile fromPpd(String ppd,String source) throws JSONException {
+    public static Profile fromPpd(String ppd,String source) throws JSONException { return fromPpd(null,ppd,source); }
+    public static Profile fromPpd(Context c,String ppd,String source) throws JSONException {
         if(!"False".equals(value(ppd,"ColorDevice")) || !ppd.contains("/cupsCompression 17")
             || ppd.contains("*QPDL SpecialBandWidth") || !"128".equals(value(ppd,"QPDL BandSize")))
-            throw new JSONException("PPD требует цветной, JBIG или другой движок. Поддерживается монохромный SpliX 0x11, полоса 128.");
+            throw new JSONException(msg(c,R.string.err_ppd_unsupported_features,"PPD requires color, JBIG, or another engine. Only monochrome SpliX 0x11 with band size 128 is supported."));
         String model=value(ppd,"ModelName"),version=value(ppd,"QPDL QPDLVersion"),header=value(ppd,"General DocHeaderValues");
-        if(model.isEmpty()||!version.matches("[123]"))throw new JSONException("Неподдерживаемый PPD");
+        if(model.isEmpty()||!version.matches("[123]"))throw new JSONException(msg(c,R.string.err_ppd_unsupported,"Unsupported PPD"));
         Matcher m=Pattern.compile("<([0-9A-Fa-f]{1,2})>").matcher(header);int[] bytes=new int[3];int i=0;
         while(m.find()&&i<3)bytes[i++]=Integer.parseInt(m.group(1),16);
-        if(i!=3)throw new JSONException("Некорректный заголовок PPD");
+        if(i!=3)throw new JSONException(msg(c,R.string.err_ppd_invalid_header,"Invalid PPD header"));
         Matcher area=Pattern.compile("(?m)^\\*ImageableArea A4(?:/[^:]*)?:\\s*\"([0-9.]+)\\s+([0-9.]+)\\s+([0-9.]+)\\s+([0-9.]+)\"").matcher(ppd);
-        if(!area.find())throw new JSONException("В PPD нет поддерживаемой геометрии A4");
-        return new Profile(new JSONObject().put("id","spl-"+model.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+","-"))
+        if(!area.find())throw new JSONException(msg(c,R.string.err_ppd_no_a4,"PPD has no supported A4 geometry"));
+        return new Profile(c,new JSONObject().put("id","spl-"+model.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+","-"))
             .put("name",model).put("engine","spl").put("source",source).put("qpdl",Integer.parseInt(version))
             .put("header1",bytes[0]).put("header2",bytes[1]).put("header3",bytes[2])
             .put("marginX",Double.parseDouble(area.group(1))).put("marginY",Double.parseDouble(area.group(2)))
             .put("fixedWidth",!value(ppd,"QPDL FixedBandWidth").isEmpty()&&!value(ppd,"QPDL FixedBandWidth").equals("0")));
     }
+    private static String msg(Context c,int id,String fallback){return c==null?fallback:c.getString(id);}
     private static String value(String ppd,String name) {
         Matcher m=Pattern.compile("(?m)^\\*"+Pattern.quote(name)+":\\s*\"?([^\"\\r\\n]*)").matcher(ppd);
         return m.find()?m.group(1).trim():"";

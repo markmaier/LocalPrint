@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LocalPrint</string>
+    <string name="subtitle">Print directly. No computer needed.</string>
+
+    <string name="tab_printers">Printers</string>
+    <string name="tab_drivers">Drivers</string>
+    <string name="tab_journal">Log</string>
+
+    <string name="printers_search_title">Find → select → save</string>
+    <string name="printers_search_desc">Find a printer automatically on your network or enter its address manually. After selecting it, check the driver and save the printer.</string>
+    <string name="btn_find_auto">Find automatically</string>
+    <string name="btn_find_manual">Find manually</string>
+    <string name="printers_empty_title">No saved printers yet</string>
+    <string name="printers_empty_desc">Searching and saving do not send print jobs. Saved printers will appear in the standard Android print menu.</string>
+    <string name="printer_choose_installed_profile">Select an installed profile</string>
+
+    <string name="action_edit">Edit</string>
+    <string name="action_test_connection">Test connection</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_install">Install</string>
+    <string name="action_close">Close</string>
+    <string name="action_ok">OK</string>
+    <string name="action_find">Find</string>
+    <string name="action_manual">Manual</string>
+    <string name="btn_refresh">Refresh</string>
+
+    <string name="confirm_delete_printer">Delete “%1$s” from LocalPrint?</string>
+    <string name="service_status_enabled">Print service is enabled</string>
+    <string name="service_status_disabled">Enable the print service</string>
+    <string name="service_intro_desc">After saving a printer, enable LocalPrint in settings. Send documents from the “Print” menu of any app.</string>
+    <string name="btn_open_print_settings">Open print settings</string>
+    <string name="footer_info">Version 0.1.1 · A4, A5, Letter, Legal · monochrome · single-sided. Data is sent over your local network.</string>
+
+    <string name="field_name">Name</string>
+    <string name="field_host">IP or hostname — without :port</string>
+    <string name="field_port">Port</string>
+    <string name="field_connection">Connection</string>
+    <string name="field_ipp_path">IPP path</string>
+    <string name="field_driver_profile">Driver / model profile</string>
+    <string name="spinner_choose_profile">Select a compatible profile…</string>
+    <string name="edit_profile_hint">Select the profile for your model or a generic driver supported by your printer.</string>
+    <string name="dialog_save_printer_title">Save selected printer</string>
+    <string name="dialog_edit_printer_title">Printer settings</string>
+    <string name="err_choose_driver">Select a driver for the model</string>
+    <string name="err_ipp_requires_pdf_select">Select PDF Direct for IPP/IPPS</string>
+
+    <string name="drivers_engines_title">Engines already built in</string>
+    <string name="drivers_engines_list">Samsung SPL/QPDL 0x11 · PCL 5 Mono · PostScript Level 2 · PDF Direct. All run directly on your phone.</string>
+    <string name="drivers_profile_note">A profile configures model parameters; it does not add a new printer language. Windows .exe and .dll drivers are not supported.</string>
+    <string name="btn_import_profile">Import JSON or PPD profile</string>
+    <string name="drivers_installed_title">Installed profiles</string>
+    <string name="drivers_catalog_title">OpenPrinting / SpliX catalog</string>
+    <string name="drivers_catalog_desc">Only compatible monochrome profiles are downloaded. Checksums are verified. Color SPL, JBIG, CAPT, PCL XL, and proprietary GDI are not yet supported.</string>
+    <string name="err_catalog_unavailable">Catalog unavailable: %1$s</string>
+    <string name="btn_licenses">Licenses and source code</string>
+    <string name="toast_downloading_profile">Downloading profile…</string>
+    <string name="toast_profile_installed">Profile installed: %1$s</string>
+    <string name="err_file_not_found">File not found</string>
+    <string name="profile_source_ppd_import">PPD import</string>
+    <string name="dialog_install_profile_title">Install profile?</string>
+    <string name="dialog_install_profile_msg">%1$s\nEngine: %2$s</string>
+
+    <string name="journal_last_job_title">Last print job</string>
+    <string name="journal_raw_note">“Sent” means the data was delivered to the printer. RAW has no universal confirmation that a page was physically printed.</string>
+    <string name="journal_service_title">Service and system list</string>
+    <string name="journal_service_summary_enabled">Service enabled · saved printers: %1$d</string>
+    <string name="journal_service_summary_disabled">Service disabled · saved printers: %1$d</string>
+    <string name="btn_copy_diagnostics">Copy diagnostics</string>
+    <string name="diagnostics_clipboard_text">Android %1$s / %2$s %3$s\nService enabled: %4$b\nSaved printers: %5$d\n%6$s</string>
+    <string name="toast_diagnostics_copied">Diagnostics copied</string>
+    <string name="journal_no_jobs">No print jobs yet</string>
+    <string name="journal_no_service_history">Android has not started the print service yet. Open the system printer list, then refresh this log.</string>
+
+    <string name="dialog_connection_ok_title">Connection OK</string>
+    <string name="dialog_connection_ok_msg">%1$s:%2$d is responding. You can now send a document from the “Print” menu.</string>
+    <string name="err_no_connection">Cannot connect to %1$s:%2$d. Check your Wi-Fi network and printer power.</string>
+    <string name="dialog_error_title">Something went wrong</string>
+
+    <string name="manual_search_note">Only port reachability is checked. No test pages or print commands are sent.</string>
+    <string name="dialog_manual_search_title">Find by address</string>
+    <string name="toast_check_address_port">Check address and port</string>
+    <string name="status_searching">Searching…</string>
+    <string name="found_device_name">Device %1$s</string>
+    <string name="dialog_choose_found_device_title">Select found device</string>
+    <string name="err_port_unreachable">Port is unreachable. Check the address, network, and device power.</string>
+
+    <string name="discover_status_searching">Searching local network…</string>
+    <string name="discover_hint">Select a printer from the list, then save it. If your device does not advertise itself on the network, use manual search.</string>
+    <string name="dialog_choose_found_printer_title">Select found printer</string>
+    <string name="discover_status_found_more">Found: %1$d. Still searching…</string>
+    <string name="discover_status_none">No printers advertised on this network. Try manual search.</string>
+    <string name="discover_status_done">Printers found: %1$d</string>
+
+    <string name="found_printer_choose_driver">choose driver</string>
+    <string name="found_printer_profile_found">profile matched</string>
+
+    <string name="service_event_created">Service created · Android %1$s</string>
+    <string name="service_event_connected">Android connected to service</string>
+    <string name="service_event_disconnected">Android disconnected from service</string>
+    <string name="service_event_discovery_session">Android requested printer list</string>
+    <string name="err_printer_removed">Printer was removed. Add it in LocalPrint.</string>
+    <string name="err_no_document">Android did not provide the document</string>
+    <string name="job_sent_result">%1$s: sent to printer, %2$d bytes</string>
+    <string name="job_canceled_status">canceled</string>
+    <string name="job_canceled_log">Job canceled</string>
+    <string name="service_event_prepare_failed">Failed to prepare “%1$s”: %2$s: %3$s</string>
+    <string name="printer_desc_check_driver">LocalPrint · check driver in app: %1$s</string>
+    <string name="service_event_published">Published to Android: %1$d printer(s)</string>
+    <string name="service_event_discovery_started">System printer list discovery started</string>
+    <string name="service_event_discovery_stopped">System printer list discovery stopped</string>
+
+    <string name="err_print_canceled">Printing canceled</string>
+    <string name="err_doc_too_large">Document exceeds 100 MB</string>
+    <string name="err_too_many_source_pages">Up to 200 pages are supported per job</string>
+    <string name="err_too_many_copies_or_pages">Too many copies or pages</string>
+    <string name="err_too_many_pages">Too many pages</string>
+    <string name="err_no_selected_pages">No pages selected in this job</string>
+    <string name="err_ipp_requires_pdf">IPP/IPPS requires a PDF Direct profile in this version</string>
+    <string name="err_ipp_http_status">IPP server: HTTP %1$d</string>
+    <string name="err_ipp_not_ipp">Response is not IPP</string>
+    <string name="err_ipp_unexpected_id">Unexpected IPP request ID</string>
+    <string name="err_ipp_rejected">Printer rejected job: IPP 0x%1$04X</string>
+    <string name="err_job_too_large">Print job exceeds 256 MB. Split the document into parts.</string>
+
+    <string name="err_invalid_printer">Check the printer address, port, and name. Enter IP without :port.</string>
+    <string name="err_save_printer_failed">Failed to save printer</string>
+    <string name="err_read_profiles_failed">Failed to read profiles</string>
+    <string name="err_profile_not_installed">Printer profile is not installed</string>
+    <string name="err_save_profile_failed">Failed to save profile</string>
+    <string name="err_file_too_large">File is too large</string>
+
+    <string name="profile_source_builtin">Built-in</string>
+    <string name="err_profile_unsupported_engine_or_name">Profile contains an unsupported engine or name</string>
+    <string name="err_profile_unsupported_spl">This SPL variant is not yet supported</string>
+    <string name="err_profile_invalid_margins">Invalid profile margins</string>
+    <string name="err_ppd_unsupported_features">PPD requires color, JBIG, or another engine. Only monochrome SpliX 0x11 with band size 128 is supported.</string>
+    <string name="err_ppd_unsupported">Unsupported PPD</string>
+    <string name="err_ppd_invalid_header">Invalid PPD header</string>
+    <string name="err_ppd_no_a4">PPD has no supported A4 geometry</string>
+
+    <string name="err_download_unsupported_source">Profile source is not supported</string>
+    <string name="err_download_http_status">Source responded with HTTP %1$d</string>
+    <string name="err_download_too_large">Profile is too large</string>
+    <string name="err_download_checksum_mismatch">Profile checksum mismatch</string>
+</resources>

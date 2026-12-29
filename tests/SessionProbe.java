@@ -8,6 +8,7 @@ import android.print.*;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.io.*;
 import org.json.JSONObject;
+import org.localprint.R;
 
 /** Actual system printer list: empty session -> save -> update -> remove -> invalid profile. */
 public final class SessionProbe extends Instrumentation {
@@ -64,7 +65,7 @@ public final class SessionProbe extends Instrumentation {
             printer.name="QA Missing Profile";printer.profile="missing-profile";
             runOnMainSync(()->{try{store.savePrinter(printer);}catch(Exception e){throw new RuntimeException(e);}});
             require(waitText("QA Missing Profile",true,10000),"Invalid-profile printer silently hidden");
-            require(store.serviceHistory().contains("missing")||store.serviceHistory().contains("Профиль принтера не установлен"),"Profile failure absent from diagnostic log");
+            require(store.serviceHistory().contains("missing")||store.serviceHistory().contains(c.getString(R.string.err_profile_not_installed)),"Profile failure absent from diagnostic log");
             status("PASS: missing profile remains visible as unavailable and records its cause");
             store.removePrinter(printer.id);
             getUiAutomation().performGlobalAction(1);

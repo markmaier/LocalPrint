@@ -12,6 +12,6 @@ public interface Driver {
         out.write(s.getBytes(StandardCharsets.US_ASCII));
     }
     static void checkCanceled() throws IOException {
-        if (Thread.currentThread().isInterrupted()) throw new IOException("Печать отменена");
+        if (Thread.currentThread().isInterrupted()) throw new IOException("Printing canceled");
     }
 }

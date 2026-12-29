@@ -8,6 +8,7 @@ import android.print.PrintManager;
 import android.view.*;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
+import org.localprint.R;
 import java.io.*;
 import java.net.*;
 import java.util.*;
@@ -35,22 +36,24 @@ public final class DiscoveryProbe extends Instrumentation {
             nsd.registerService(service,NsdManager.PROTOCOL_DNS_SD,registration);require(registered.await(12,TimeUnit.SECONDS),"NSD registration");
             Activity activity=startActivitySync(new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitForIdleSync();
             PrintManager manager=(PrintManager)activity.getSystemService(Context.PRINT_SERVICE);int jobsBefore=manager.getPrintJobs().size();
-            press(activity,"Найти автоматически");clickText("QA Office Laser",30000);
+            String saveLabel=activity.getString(R.string.action_save);
+            String findLabel=activity.getString(R.string.action_find);
+            press(activity,activity.getString(R.string.btn_find_auto));clickText("QA Office Laser",30000,false);
             require(store.printers().isEmpty(),"Selecting a result must not save it");
             require(hasText("Samsung ML-1510",4000),"Driver inferred from discovery metadata");
-            clickText("СОХРАНИТЬ",4000);waitForIdleSync();Thread.sleep(300);
+            clickText(saveLabel,4000,true);waitForIdleSync();Thread.sleep(300);
             require(store.printers().size()==1,"Explicit automatic-result save");
             require(store.printers().get(0).profile.equals("spl-samsung-ml-1510"),"Saved the inferred profile");
             try{server.accept().close();throw new AssertionError("Automatic search/save sent a TCP request");}catch(SocketTimeoutException expected){}
             require(manager.getPrintJobs().size()==jobsBefore,"Search/save created no print jobs");
             status("PASS: actual NSD discovery -> choose -> explicit save; no print job and no RAW traffic");
             for(Store.Printer p:store.printers())store.removePrinter(p.id);
-            press(activity,"Найти вручную");setEdits("127.0.0.1",String.valueOf(server.getLocalPort()));clickText("НАЙТИ",4000);
-            clickText("Устройство 127.0.0.1",7000);
+            press(activity,activity.getString(R.string.btn_find_manual));setEdits("127.0.0.1",String.valueOf(server.getLocalPort()));clickText(findLabel,4000,true);
+            clickText(activity.getString(R.string.found_device_name,"127.0.0.1"),7000,false);
             require(store.printers().isEmpty(),"Manual selection must not save automatically");
             AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();List<AccessibilityNodeInfo> spinners=classes(root,"android.widget.Spinner");
             require(spinners.size()>=2,"Driver choice");spinners.get(1).performAction(AccessibilityNodeInfo.ACTION_CLICK);
-            clickText("Samsung ML-1510",4000);clickText("СОХРАНИТЬ",4000);waitForIdleSync();Thread.sleep(200);
+            clickText("Samsung ML-1510",4000,false);clickText(saveLabel,4000,true);waitForIdleSync();Thread.sleep(200);
             require(store.printers().size()==1,"Explicit manual-result save");
             try(Socket peer=server.accept()){peer.setSoTimeout(1000);require(peer.getInputStream().read()==-1,"Manual probe sent no data");}
             require(manager.getPrintJobs().size()==jobsBefore,"Manual find/save created no print job");
@@ -63,8 +66,8 @@ public final class DiscoveryProbe extends Instrumentation {
     private void press(Activity a,String label){final Activity target=a;runOnMainSync(()->{View v=find(target.getWindow().getDecorView(),label);if(v==null)throw new AssertionError(label);v.performClick();});waitForIdleSync();}
     private View find(View v,String label){if(v instanceof TextView&&label.contentEquals(((TextView)v).getText()))return v;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){View f=find(g.getChildAt(i),label);if(f!=null)return f;}}return null;}
     private boolean hasText(String text,long timeout)throws InterruptedException{long end=System.currentTimeMillis()+timeout;do{AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();if(root!=null&&!root.findAccessibilityNodeInfosByText(text).isEmpty())return true;Thread.sleep(100);}while(System.currentTimeMillis()<end);return false;}
-    private void clickText(String text,long timeout)throws InterruptedException{long end=System.currentTimeMillis()+timeout;do{AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByText(text)){
-        if((text.equals("СОХРАНИТЬ")||text.equals("НАЙТИ"))&&(node.getText()==null||!node.getText().toString().equalsIgnoreCase(text)))continue;
+    private void clickText(String text,long timeout,boolean exactIgnoreCase)throws InterruptedException{long end=System.currentTimeMillis()+timeout;do{AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByText(text)){
+        if(exactIgnoreCase&&(node.getText()==null||!node.getText().toString().equalsIgnoreCase(text)))continue;
         if(node.performAction(AccessibilityNodeInfo.ACTION_CLICK))return;
         android.graphics.Rect bounds=new android.graphics.Rect();node.getBoundsInScreen(bounds);
         if(node.isVisibleToUser()&&!bounds.isEmpty()){

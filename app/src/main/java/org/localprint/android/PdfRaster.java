@@ -16,7 +16,7 @@ final class PdfRaster implements RasterPage,AutoCloseable {
     @Override public int width(){return width;}
     @Override public int height(){return height;}
     @Override public void readRows(int first,int count,byte[] target)throws IOException{
-        if(first<0||first+count>height||target.length<stride()*count)throw new IOException("Некорректная полоса страницы");
+        if(first<0||first+count>height||target.length<stride()*count)throw new IOException("Invalid page strip");
         for(int row=0;row<count;){
             int y=first+row;
             if(cacheFirst<0||y<cacheFirst||y>=cacheFirst+cacheRows)renderStrip(y);

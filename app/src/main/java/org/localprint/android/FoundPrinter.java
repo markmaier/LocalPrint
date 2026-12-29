@@ -1,6 +1,8 @@
 package org.localprint.android;
 
+import android.content.Context;
 import android.net.nsd.NsdServiceInfo;
+import org.localprint.R;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -13,7 +15,11 @@ final class FoundPrinter {
         this.name=name;this.host=host;this.port=port;this.transport=transport;this.path=path;this.profile=profile;
     }
     String key(){return transport+"://"+host+":"+port+path;}
-    @Override public String toString(){return name+"\n"+host+":"+port+" · "+transport.toUpperCase(Locale.ROOT)+(profile==null?" · выбери драйвер":" · профиль найден");}
+    String format(Context c){
+        String status=c.getString(profile==null?R.string.found_printer_choose_driver:R.string.found_printer_profile_found);
+        return name+"\n"+host+":"+port+" · "+transport.toUpperCase(Locale.ROOT)+" · "+status;
+    }
+    @Override public String toString(){return name+"\n"+host+":"+port+" · "+transport.toUpperCase(Locale.ROOT)+(profile==null?" · choose driver":" · profile matched");}
     static FoundPrinter fromNsd(NsdServiceInfo info,List<Profile> profiles)throws Exception{
         String host=null;
         if(android.os.Build.VERSION.SDK_INT>=34){
@@ -23,7 +29,7 @@ final class FoundPrinter {
             }catch(Exception ignored){}
         }
         if(host==null&&info.getHost() instanceof Inet4Address)host=info.getHost().getHostAddress();
-        if(host==null)throw new java.io.IOException("Нет IPv4-адреса");
+        if(host==null)throw new java.io.IOException("No IPv4 address");
         String name=clean(info.getServiceName()),details=name;
         for(String key:new String[]{"ty","usb_MFG","usb_MDL","product"})details+=" "+attr(info,key);
         String mode=info.getServiceType().contains("_ipps")?"ipps":info.getServiceType().contains("_ipp")?"ipp":"raw";

@@ -32,10 +32,10 @@ public final class MainActivity extends Activity {
         root.setPadding(dp(20),dp(16),dp(20),dp(12));
         root.setOnApplyWindowInsetsListener((v,insets)->{root.setPadding(dp(20),insets.getSystemWindowInsetTop()+dp(12),dp(20),insets.getSystemWindowInsetBottom()+dp(8));return insets;});
         setContentView(root);
-        TextView title=text("LocalPrint",30,INK);title.setTypeface(null,android.graphics.Typeface.BOLD);root.addView(title);
-        root.addView(text("Печать напрямую. Без компьютера.",15,MUTED));
+        TextView title=text(getString(R.string.app_name),30,INK);title.setTypeface(null,android.graphics.Typeface.BOLD);root.addView(title);
+        root.addView(text(getString(R.string.subtitle),15,MUTED));
         LinearLayout tabs=new LinearLayout(this);tabs.setPadding(0,dp(16),0,dp(8));
-        String[] names={"Принтеры","Драйверы","Журнал"};
+        String[] names={getString(R.string.tab_printers),getString(R.string.tab_drivers),getString(R.string.tab_journal)};
         for(int i=0;i<names.length;i++){final int page=i;Button b=button(names[i],()->show(page));tabs.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));}
         root.addView(tabs);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);scroll.addView(content);
@@ -63,37 +63,37 @@ public final class MainActivity extends Activity {
         return false;
     }
     private void printers(){
-        LinearLayout search=card();search.addView(text("Найти → выбрать → сохранить",21,INK));
-        search.addView(text("Найди принтер автоматически в сети или укажи его адрес вручную. После выбора проверь драйвер и сохрани принтер.",15,MUTED));
-        search.addView(button("Найти автоматически",this::discover));search.addView(button("Найти вручную",this::manualSearch));
+        LinearLayout search=card();search.addView(text(getString(R.string.printers_search_title),21,INK));
+        search.addView(text(getString(R.string.printers_search_desc),15,MUTED));
+        search.addView(button(getString(R.string.btn_find_auto),this::discover));search.addView(button(getString(R.string.btn_find_manual),this::manualSearch));
         List<Store.Printer> printers=store.printers();
         if(printers.isEmpty()){
-            LinearLayout empty=card();empty.addView(text("Сохранённых принтеров пока нет",20,INK));empty.addView(text("Поиск и сохранение не отправляют задания на печать. Сохранённые принтеры будут доступны в стандартном меню Android.",14,MUTED));
+            LinearLayout empty=card();empty.addView(text(getString(R.string.printers_empty_title),20,INK));empty.addView(text(getString(R.string.printers_empty_desc),14,MUTED));
         }
         for(Store.Printer p:printers){
             LinearLayout c=card();c.addView(text(p.name,21,INK));c.addView(text(p.host+":"+p.port+" · "+p.transport.toUpperCase(Locale.ROOT),14,MUTED));
-            try{c.addView(text(store.profile(p.profile).name,14,MUTED));}catch(Exception e){c.addView(text("Выбери установленный профиль",14,MUTED));}
-            LinearLayout actions=new LinearLayout(this);actions.addView(button("Изменить",()->edit(p,p.name,p.host,p.port,p.transport,p.path,p.profile)),new LinearLayout.LayoutParams(0,-2,1));
-            actions.addView(button("Проверить связь",()->probe(p)),new LinearLayout.LayoutParams(0,-2,1));c.addView(actions);
-            c.addView(button("Удалить",()->new AlertDialog.Builder(this).setMessage("Удалить «"+p.name+"» из LocalPrint?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{try{store.removePrinter(p.id);show(0);}catch(Exception e){error(e);}}).show()));
+            try{c.addView(text(store.profile(p.profile).name,14,MUTED));}catch(Exception e){c.addView(text(getString(R.string.printer_choose_installed_profile),14,MUTED));}
+            LinearLayout actions=new LinearLayout(this);actions.addView(button(getString(R.string.action_edit),()->edit(p,p.name,p.host,p.port,p.transport,p.path,p.profile)),new LinearLayout.LayoutParams(0,-2,1));
+            actions.addView(button(getString(R.string.action_test_connection),()->probe(p)),new LinearLayout.LayoutParams(0,-2,1));c.addView(actions);
+            c.addView(button(getString(R.string.action_delete),()->new AlertDialog.Builder(this).setMessage(getString(R.string.confirm_delete_printer,p.name)).setNegativeButton(R.string.action_cancel,null).setPositiveButton(R.string.action_delete,(d,w)->{try{store.removePrinter(p.id);show(0);}catch(Exception e){error(e);}}).show()));
         }
-        LinearLayout intro=card();intro.addView(text(enabled()?"Служба печати включена":"Включи службу для печати",20,INK));
-        intro.addView(text("После сохранения принтера включи LocalPrint в настройках. Сам документ отправляется из меню «Печать» нужного приложения.",14,MUTED));
-        intro.addView(button("Открыть настройки печати",()->startActivity(new Intent(Settings.ACTION_PRINT_SETTINGS))));
-        content.addView(text("Версия 0.1.1 · A4, A5, Letter, Legal · чёрно-белая печать · одна сторона. Данные отправляются в локальную сеть.",12,MUTED));
+        LinearLayout intro=card();intro.addView(text(getString(enabled()?R.string.service_status_enabled:R.string.service_status_disabled),20,INK));
+        intro.addView(text(getString(R.string.service_intro_desc),14,MUTED));
+        intro.addView(button(getString(R.string.btn_open_print_settings),()->startActivity(new Intent(Settings.ACTION_PRINT_SETTINGS))));
+        content.addView(text(getString(R.string.footer_info),12,MUTED));
     }
     private EditText field(LinearLayout layout,String label,String value,int type){TextView caption=text(label,14,MUTED);layout.addView(caption);EditText e=new EditText(this);e.setTag(caption);e.setSingleLine(true);e.setInputType(type);e.setText(value);layout.addView(e,new LinearLayout.LayoutParams(-1,-2));return e;}
     private void edit(Store.Printer old,String name,String host,int port,String transport,String path,String selectedProfile){
         LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),0,dp(20),0);
-        EditText nameField=field(form,"Название",name,android.text.InputType.TYPE_CLASS_TEXT);
-        EditText hostField=field(form,"IP или имя узла — без :порта",host,android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        EditText portField=field(form,"Порт",String.valueOf(port),android.text.InputType.TYPE_CLASS_NUMBER);
-        form.addView(text("Подключение",14,MUTED));Spinner protocols=new Spinner(this);String[] protocolsNames={"RAW / JetDirect","IPP · PDF Direct","IPPS · PDF Direct"};String[] protocolValues={"raw","ipp","ipps"};
+        EditText nameField=field(form,getString(R.string.field_name),name,android.text.InputType.TYPE_CLASS_TEXT);
+        EditText hostField=field(form,getString(R.string.field_host),host,android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        EditText portField=field(form,getString(R.string.field_port),String.valueOf(port),android.text.InputType.TYPE_CLASS_NUMBER);
+        form.addView(text(getString(R.string.field_connection),14,MUTED));Spinner protocols=new Spinner(this);String[] protocolsNames={"RAW / JetDirect","IPP · PDF Direct","IPPS · PDF Direct"};String[] protocolValues={"raw","ipp","ipps"};
         protocols.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,protocolsNames));form.addView(protocols);
         protocols.setSelection(Arrays.asList(protocolValues).indexOf(transport));
-        EditText pathField=field(form,"Путь IPP",path,android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        EditText pathField=field(form,getString(R.string.field_ipp_path),path,android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         pathField.setVisibility(transport.equals("raw")?View.GONE:View.VISIBLE);((View)pathField.getTag()).setVisibility(pathField.getVisibility());
-        form.addView(text("Драйвер / профиль модели",14,MUTED));Spinner profiles=new Spinner(this);List<Profile> available=store.profiles();List<String> labels=new ArrayList<>();labels.add("Выбери совместимый профиль…");for(Profile p:available)labels.add(p.toString());
+        form.addView(text(getString(R.string.field_driver_profile),14,MUTED));Spinner profiles=new Spinner(this);List<Profile> available=store.profiles();List<String> labels=new ArrayList<>();labels.add(getString(R.string.spinner_choose_profile));for(Profile p:available)labels.add(p.toString());
         profiles.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,labels));form.addView(profiles);
         for(int i=0;i<available.size();i++)if(available.get(i).id.equals(selectedProfile))profiles.setSelection(i+1);
         protocols.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
@@ -106,15 +106,15 @@ public final class MainActivity extends Activity {
                 if(position>0)for(int i=0;i<available.size();i++)if(available.get(i).engine.equals("pdf"))profiles.setSelection(i+1);
             }
         });
-        form.addView(text("Выбери профиль своей модели либо универсальный драйвер, который поддерживает принтер.",12,MUTED));
+        form.addView(text(getString(R.string.edit_profile_hint),12,MUTED));
         ScrollView sc=new ScrollView(this);sc.addView(form);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(old==null?"Сохранить выбранный принтер":"Настройки принтера").setView(sc).setNegativeButton("Отмена",null).setPositiveButton("Сохранить",null).create();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(old==null?R.string.dialog_save_printer_title:R.string.dialog_edit_printer_title).setView(sc).setNegativeButton(R.string.action_cancel,null).setPositiveButton(R.string.action_save,null).create();
         dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             try{
-                int index=profiles.getSelectedItemPosition()-1;if(index<0)throw new IOException("Выбери драйвер для модели");
+                int index=profiles.getSelectedItemPosition()-1;if(index<0)throw new IOException(getString(R.string.err_choose_driver));
                 Profile profile=available.get(index);String mode=protocolValues[protocols.getSelectedItemPosition()];
-                if(!mode.equals("raw")&&!profile.engine.equals("pdf"))throw new IOException("Для IPP/IPPS выбери PDF Direct");
-                Store.Printer p=new Store.Printer(new JSONObject().put("id",old==null?UUID.randomUUID().toString():old.id).put("name",nameField.getText().toString().trim())
+                if(!mode.equals("raw")&&!profile.engine.equals("pdf"))throw new IOException(getString(R.string.err_ipp_requires_pdf_select));
+                Store.Printer p=new Store.Printer(this,new JSONObject().put("id",old==null?UUID.randomUUID().toString():old.id).put("name",nameField.getText().toString().trim())
                     .put("host",hostField.getText().toString().trim()).put("port",Integer.parseInt(portField.getText().toString()))
                     .put("profile",profile.id).put("transport",mode).put("path",pathField.getText().toString().trim()));
                 store.savePrinter(p);dialog.dismiss();show(0);
@@ -122,85 +122,92 @@ public final class MainActivity extends Activity {
         }));dialog.show();
     }
     private void drivers(){
-        LinearLayout intro=card();intro.addView(text("Движки уже установлены",21,INK));
-        intro.addView(text("Samsung SPL/QPDL 0x11 · PCL 5 Mono · PostScript Level 2 · PDF Direct. Все работают на телефоне.",15,MUTED));
-        intro.addView(text("Профиль задаёт параметры модели; он не добавляет новый язык печати. Windows-драйверы .exe и .dll не поддерживаются.",13,MUTED));
-        intro.addView(button("Импорт профиля JSON или PPD",()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,11);}));
-        LinearLayout installed=card();installed.addView(text("Установленные профили",20,INK));
+        LinearLayout intro=card();intro.addView(text(getString(R.string.drivers_engines_title),21,INK));
+        intro.addView(text(getString(R.string.drivers_engines_list),15,MUTED));
+        intro.addView(text(getString(R.string.drivers_profile_note),13,MUTED));
+        intro.addView(button(getString(R.string.btn_import_profile),()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,11);}));
+        LinearLayout installed=card();installed.addView(text(getString(R.string.drivers_installed_title),20,INK));
         for(Profile p:store.profiles())installed.addView(text(p.toString(),14,MUTED));
-        LinearLayout channel=card();channel.addView(text("Каталог OpenPrinting / SpliX",21,INK));
-        channel.addView(text("Скачиваются только совместимые монохромные профили. Контрольная сумма проверяется. Цветной SPL, JBIG, CAPT, PCL XL и фирменные GDI пока не поддерживаются.",13,MUTED));
+        LinearLayout channel=card();channel.addView(text(getString(R.string.drivers_catalog_title),21,INK));
+        channel.addView(text(getString(R.string.drivers_catalog_desc),13,MUTED));
         try{
             JSONArray entries=new JSONArray(store.asset("catalog.json"));
             for(int i=0;i<entries.length();i++){
                 JSONObject e=entries.getJSONObject(i);channel.addView(button("↓ "+e.getString("name"),()->download(e)));
             }
-        }catch(Exception e){channel.addView(text("Каталог недоступен: "+e.getMessage(),14,MUTED));}
-        content.addView(button("Лицензии и исходники",this::licenses));
+        }catch(Exception e){channel.addView(text(getString(R.string.err_catalog_unavailable,e.getMessage()),14,MUTED));}
+        content.addView(button(getString(R.string.btn_licenses),this::licenses));
     }
     private void download(JSONObject entry){
-        Toast.makeText(this,"Скачиваю профиль…",Toast.LENGTH_SHORT).show();
-        worker.submit(()->{try{Profile p=DriverDownloads.download(entry);store.installProfile(p);main.post(()->{if(alive){Toast.makeText(this,"Профиль установлен: "+p.name,Toast.LENGTH_LONG).show();show(1);}});}catch(Exception e){main.post(()->error(e));}});
+        Toast.makeText(this,R.string.toast_downloading_profile,Toast.LENGTH_SHORT).show();
+        worker.submit(()->{try{Profile p=DriverDownloads.download(this,entry);store.installProfile(p);main.post(()->{if(alive){Toast.makeText(this,getString(R.string.toast_profile_installed,p.name),Toast.LENGTH_LONG).show();show(1);}});}catch(Exception e){main.post(()->error(e));}});
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);if(request!=11||result!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();worker.submit(()->{try{
-            String source;try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new IOException("Файл не найден");source=Store.read(in,256*1024);}
-            Profile p=source.trim().startsWith("{")?new Profile(new JSONObject(source)):Profile.fromPpd(source,"Импорт PPD");
-            main.post(()->{if(alive)new AlertDialog.Builder(this).setTitle("Установить профиль?").setMessage(p.name+"\nДвижок: "+p.engine.toUpperCase(Locale.ROOT))
-                .setNegativeButton("Отмена",null).setPositiveButton("Установить",(d,w)->{try{store.installProfile(p);show(1);}catch(Exception e){error(e);}}).show();});
+            String source;try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new IOException(getString(R.string.err_file_not_found));source=Store.read(this,in,256*1024);}
+            Profile p=source.trim().startsWith("{")?new Profile(this,new JSONObject(source)):Profile.fromPpd(this,source,getString(R.string.profile_source_ppd_import));
+            main.post(()->{if(alive)new AlertDialog.Builder(this).setTitle(R.string.dialog_install_profile_title).setMessage(getString(R.string.dialog_install_profile_msg,p.name,p.engine.toUpperCase(Locale.ROOT)))
+                .setNegativeButton(R.string.action_cancel,null).setPositiveButton(R.string.action_install,(d,w)->{try{store.installProfile(p);show(1);}catch(Exception e){error(e);}}).show();});
         }catch(Exception e){main.post(()->error(e));}});
     }
     private void journal(){
-        LinearLayout c=card();c.addView(text("Последнее задание",21,INK));c.addView(text(store.lastJob(),15,MUTED));
-        c.addView(text("Статус «отправлено» означает, что данные переданы принтеру. У RAW нет универсального подтверждения выхода листа.",13,MUTED));
-        LinearLayout service=card();service.addView(text("Служба и системный список",21,INK));
-        service.addView(text("Служба "+(enabled()?"включена":"выключена")+" · сохранено принтеров: "+store.printers().size(),14,MUTED));
+        LinearLayout c=card();c.addView(text(getString(R.string.journal_last_job_title),21,INK));c.addView(text(store.lastJob(),15,MUTED));
+        c.addView(text(getString(R.string.journal_raw_note),13,MUTED));
+        LinearLayout service=card();service.addView(text(getString(R.string.journal_service_title),21,INK));
+        service.addView(text(getString(enabled()?R.string.journal_service_summary_enabled:R.string.journal_service_summary_disabled,store.printers().size()),14,MUTED));
         TextView history=text(store.serviceHistory(),13,MUTED);history.setTextIsSelectable(true);service.addView(history);
-        service.addView(button("Скопировать диагностику",()->{
+        service.addView(button(getString(R.string.btn_copy_diagnostics),()->{
             android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
-            clipboard.setPrimaryClip(ClipData.newPlainText("LocalPrint", "Android "+Build.VERSION.RELEASE+" / "+Build.MANUFACTURER+" "+Build.MODEL+"\nСлужба включена: "+enabled()+"\nСохранено принтеров: "+store.printers().size()+"\n"+store.serviceHistory()));
-            Toast.makeText(this,"Диагностика скопирована",Toast.LENGTH_SHORT).show();
+            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name),getString(R.string.diagnostics_clipboard_text,Build.VERSION.RELEASE,Build.MANUFACTURER,Build.MODEL,enabled(),store.printers().size(),store.serviceHistory())));
+            Toast.makeText(this,R.string.toast_diagnostics_copied,Toast.LENGTH_SHORT).show();
         }));
-        content.addView(button("Обновить",()->show(2)));
+        content.addView(button(getString(R.string.btn_refresh),()->show(2)));
     }
-    private void licenses(){try{TextView t=text(store.asset("NOTICE.txt"),13,INK);t.setPadding(dp(20),dp(8),dp(20),dp(8));t.setTextIsSelectable(true);ScrollView s=new ScrollView(this);s.addView(t);new AlertDialog.Builder(this).setTitle("LocalPrint · GPL-2.0").setView(s).setPositiveButton("Закрыть",null).show();}catch(Exception e){error(e);}}
+    private void licenses(){try{TextView t=text(store.asset("NOTICE.txt"),13,INK);t.setPadding(dp(20),dp(8),dp(20),dp(8));t.setTextIsSelectable(true);ScrollView s=new ScrollView(this);s.addView(t);new AlertDialog.Builder(this).setTitle("LocalPrint · GPL-2.0").setView(s).setPositiveButton(R.string.action_close,null).show();}catch(Exception e){error(e);}}
     private void probe(Store.Printer p){
-        worker.submit(()->{try(Socket socket=new Socket()){socket.connect(new InetSocketAddress(p.host,p.port),5000);main.post(()->{if(alive)new AlertDialog.Builder(this).setTitle("Связь есть").setMessage(p.host+":"+p.port+" отвечает. Теперь можно отправить документ через меню «Печать».").setPositiveButton("ОК",null).show();});}catch(Exception e){main.post(()->error(new IOException("Нет связи с "+p.host+":"+p.port+". Проверь сеть Wi-Fi и питание принтера.",e)));}});
+        worker.submit(()->{try(Socket socket=new Socket()){socket.connect(new InetSocketAddress(p.host,p.port),5000);main.post(()->{if(alive)new AlertDialog.Builder(this).setTitle(R.string.dialog_connection_ok_title).setMessage(getString(R.string.dialog_connection_ok_msg,p.host,p.port)).setPositiveButton(R.string.action_ok,null).show();});}catch(Exception e){main.post(()->error(new IOException(getString(R.string.err_no_connection,p.host,p.port),e)));}});
     }
-    private void error(Exception e){if(alive)new AlertDialog.Builder(this).setTitle("Не получилось").setMessage(e.getMessage()==null?e.toString():e.getMessage()).setPositiveButton("ОК",null).show();}
+    private void error(Exception e){if(alive)new AlertDialog.Builder(this).setTitle(R.string.dialog_error_title).setMessage(e.getMessage()==null?e.toString():e.getMessage()).setPositiveButton(R.string.action_ok,null).show();}
     private void chooseFound(FoundPrinter found){edit(null,found.name,found.host,found.port,found.transport,found.path,found.profile);}
     private void manualSearch(){
         LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(20),0,dp(20),0);
-        EditText host=field(form,"IP или имя узла — без :порта","",android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        form.addView(text("Подключение",14,MUTED));Spinner mode=new Spinner(this);mode.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"RAW / JetDirect","IPP","IPPS"}));form.addView(mode);
-        EditText port=field(form,"Порт","9100",android.text.InputType.TYPE_CLASS_NUMBER);
+        EditText host=field(form,getString(R.string.field_host),"",android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        form.addView(text(getString(R.string.field_connection),14,MUTED));Spinner mode=new Spinner(this);mode.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"RAW / JetDirect","IPP","IPPS"}));form.addView(mode);
+        EditText port=field(form,getString(R.string.field_port),"9100",android.text.InputType.TYPE_CLASS_NUMBER);
         mode.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int p,long id){String s=port.getText().toString();if(s.equals("9100")||s.equals("631"))port.setText(p==0?"9100":"631");}});
-        form.addView(text("Проверяем только доступность порта. Пробные страницы и команды печати не отправляются.",13,MUTED));
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Найти по адресу").setView(form).setNegativeButton("Отмена",null).setPositiveButton("Найти",null).create();
+        form.addView(text(getString(R.string.manual_search_note),13,MUTED));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.dialog_manual_search_title).setView(form).setNegativeButton(R.string.action_cancel,null).setPositiveButton(R.string.action_find,null).create();
         dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String address=host.getText().toString().trim();int number;
             try{number=Integer.parseInt(port.getText().toString());if(address.isEmpty()||address.contains(":")||address.contains("/")||number<1||number>65535)throw new Exception();}
-            catch(Exception e){Toast.makeText(this,"Проверь адрес и порт",Toast.LENGTH_LONG).show();return;}
+            catch(Exception e){Toast.makeText(this,R.string.toast_check_address_port,Toast.LENGTH_LONG).show();return;}
             String transport=new String[]{"raw","ipp","ipps"}[mode.getSelectedItemPosition()];
-            Button find=dialog.getButton(AlertDialog.BUTTON_POSITIVE);find.setEnabled(false);find.setText("Поиск…");
+            Button find=dialog.getButton(AlertDialog.BUTTON_POSITIVE);find.setEnabled(false);find.setText(R.string.status_searching);
             worker.submit(()->{try(Socket socket=new Socket()){
                 socket.connect(new InetSocketAddress(address,number),5000);
-                FoundPrinter found=new FoundPrinter("Устройство "+address,address,number,transport,"/ipp/print",null);
-                main.post(()->{if(!alive||!dialog.isShowing())return;dialog.dismiss();new AlertDialog.Builder(this).setTitle("Выбери найденное устройство")
-                    .setItems(new String[]{found.toString()},(dd,index)->chooseFound(found)).setNegativeButton("Отмена",null).show();});
-            }catch(Exception e){main.post(()->{if(!alive||!dialog.isShowing())return;find.setEnabled(true);find.setText("Найти");error(new IOException("Порт недоступен. Проверь адрес, сеть и питание устройства."));});}});
+                FoundPrinter found=new FoundPrinter(getString(R.string.found_device_name,address),address,number,transport,"/ipp/print",null);
+                main.post(()->{if(!alive||!dialog.isShowing())return;dialog.dismiss();new AlertDialog.Builder(this).setTitle(R.string.dialog_choose_found_device_title)
+                    .setItems(new String[]{found.format(this)},(dd,index)->chooseFound(found)).setNegativeButton(R.string.action_cancel,null).show();});
+            }catch(Exception e){main.post(()->{if(!alive||!dialog.isShowing())return;find.setEnabled(true);find.setText(R.string.action_find);error(new IOException(getString(R.string.err_port_unreachable)));});}});
         }));dialog.show();
     }
     private void discover(){
         stopDiscovery();final NsdManager nsd=(NsdManager)getSystemService(NSD_SERVICE);
         List<FoundPrinter> found=new ArrayList<>();Set<String> names=new HashSet<>(),endpoints=new HashSet<>();
-        ArrayAdapter<FoundPrinter> adapter=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,found);
+        ArrayAdapter<FoundPrinter> adapter=new ArrayAdapter<FoundPrinter>(this,android.R.layout.simple_list_item_1,found){
+            @Override public View getView(int position,View convertView,ViewGroup parent){
+                TextView view=(TextView)super.getView(position,convertView,parent);
+                FoundPrinter item=getItem(position);
+                if(item!=null)view.setText(item.format(MainActivity.this));
+                return view;
+            }
+        };
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),0,dp(18),0);
-        TextView status=text("Идёт поиск в локальной сети…",15,MUTED);panel.addView(status);
-        panel.addView(text("Выбери принтер в списке, затем сохрани. Если устройство не объявляет себя в сети, воспользуйся ручным поиском.",13,MUTED));
+        TextView status=text(getString(R.string.discover_status_searching),15,MUTED);panel.addView(status);
+        panel.addView(text(getString(R.string.discover_hint),13,MUTED));
         ListView list=new ListView(this);list.setAdapter(adapter);panel.addView(list,new LinearLayout.LayoutParams(-1,dp(280)));
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Выбери найденный принтер").setView(panel).setNegativeButton("Закрыть",null).setNeutralButton("Вручную",(d,w)->manualSearch()).create();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.dialog_choose_found_printer_title).setView(panel).setNegativeButton(R.string.action_close,null).setNeutralButton(R.string.action_manual,(d,w)->manualSearch()).create();
         list.setOnItemClickListener((a,v,position,id)->{FoundPrinter selected=found.get(position);dialog.dismiss();chooseFound(selected);});
         ArrayDeque<NsdServiceInfo> queue=new ArrayDeque<>();Map<String,Integer> retries=new HashMap<>();boolean[] resolving={false};Runnable[] next={null};
         next[0]=()->{
@@ -213,12 +220,12 @@ public final class MainActivity extends Activity {
                     next[0].run();
                 });}
                 @Override public void onServiceResolved(NsdServiceInfo info){main.post(()->{
-                    if(alive&&dialog.isShowing())try{FoundPrinter printer=FoundPrinter.fromNsd(info,store.profiles());if(endpoints.add(printer.key())){adapter.add(printer);status.setText("Найдено: "+found.size()+". Поиск продолжается…");}}catch(Exception ignored){}
+                    if(alive&&dialog.isShowing())try{FoundPrinter printer=FoundPrinter.fromNsd(info,store.profiles());if(endpoints.add(printer.key())){adapter.add(printer);status.setText(getString(R.string.discover_status_found_more,found.size()));}}catch(Exception ignored){}
                     resolving[0]=false;next[0].run();
                 });}
             });}catch(Exception e){resolving[0]=false;next[0].run();}
         };
-        Runnable timeout=()->{if(dialog.isShowing()){stopDiscovery();status.setText(found.isEmpty()?"Принтеры не объявлены в этой сети. Попробуй ручной поиск.":"Найдено принтеров: "+found.size());}};
+        Runnable timeout=()->{if(dialog.isShowing()){stopDiscovery();status.setText(found.isEmpty()?getString(R.string.discover_status_none):getString(R.string.discover_status_done,found.size()));}};
         dialog.setOnDismissListener(d->{stopDiscovery();main.removeCallbacks(timeout);queue.clear();});dialog.show();main.postDelayed(timeout,30000);
         for(String type:new String[]{"_pdl-datastream._tcp.","_ipp._tcp.","_ipps._tcp."}){
             NsdManager.DiscoveryListener listener=new NsdManager.DiscoveryListener(){

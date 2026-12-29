@@ -21,12 +21,18 @@ public final class IppProtocol {
         out.writeByte(2);text(out,0x44,"media",media);text(out,0x44,"sides","one-sided");
         text(out,0x44,"print-color-mode","monochrome");out.writeByte(3);return bytes.toByteArray();
     }
+    public static final class IppException extends IOException {
+        public enum Kind { NOT_IPP, UNEXPECTED_REQUEST_ID, REJECTED }
+        public final Kind kind;
+        public final int statusCode;
+        IppException(Kind kind,int statusCode,String message){super(message);this.kind=kind;this.statusCode=statusCode;}
+    }
     public static int readStatus(InputStream in)throws IOException{
         DataInputStream d=new DataInputStream(in);int version=d.readUnsignedShort();
-        if(version<0x0100||version>0x0202)throw new IOException("Ответ не является IPP");
+        if(version<0x0100||version>0x0202)throw new IppException(IppException.Kind.NOT_IPP,0,"Response is not IPP");
         int status=d.readUnsignedShort();int request=d.readInt();
-        if(request!=1)throw new IOException("Неожиданный идентификатор IPP");
-        if(status>0x0007)throw new IOException(String.format(java.util.Locale.ROOT,"Принтер отклонил задание: IPP 0x%04X",status));
+        if(request!=1)throw new IppException(IppException.Kind.UNEXPECTED_REQUEST_ID,0,"Unexpected IPP request ID");
+        if(status>0x0007)throw new IppException(IppException.Kind.REJECTED,status,String.format(java.util.Locale.ROOT,"Printer rejected job: IPP 0x%04X",status));
         return status;
     }
 }

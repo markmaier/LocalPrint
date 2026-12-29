@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LocalPrint</string>
+    <string name="subtitle">Печать напрямую. Без компьютера.</string>
+
+    <string name="tab_printers">Принтеры</string>
+    <string name="tab_drivers">Драйверы</string>
+    <string name="tab_journal">Журнал</string>
+
+    <string name="printers_search_title">Найти → выбрать → сохранить</string>
+    <string name="printers_search_desc">Найди принтер автоматически в сети или укажи его адрес вручную. После выбора проверь драйвер и сохрани принтер.</string>
+    <string name="btn_find_auto">Найти автоматически</string>
+    <string name="btn_find_manual">Найти вручную</string>
+    <string name="printers_empty_title">Сохранённых принтеров пока нет</string>
+    <string name="printers_empty_desc">Поиск и сохранение не отправляют задания на печать. Сохранённые принтеры будут доступны в стандартном меню Android.</string>
+    <string name="printer_choose_installed_profile">Выбери установленный профиль</string>
+
+    <string name="action_edit">Изменить</string>
+    <string name="action_test_connection">Проверить связь</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_install">Установить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_ok">ОК</string>
+    <string name="action_find">Найти</string>
+    <string name="action_manual">Вручную</string>
+    <string name="btn_refresh">Обновить</string>
+
+    <string name="confirm_delete_printer">Удалить «%1$s» из LocalPrint?</string>
+    <string name="service_status_enabled">Служба печати включена</string>
+    <string name="service_status_disabled">Включи службу для печати</string>
+    <string name="service_intro_desc">После сохранения принтера включи LocalPrint в настройках. Сам документ отправляется из меню «Печать» нужного приложения.</string>
+    <string name="btn_open_print_settings">Открыть настройки печати</string>
+    <string name="footer_info">Версия 0.1.1 · A4, A5, Letter, Legal · чёрно-белая печать · одна сторона. Данные отправляются в локальную сеть.</string>
+
+    <string name="field_name">Название</string>
+    <string name="field_host">IP или имя узла — без :порта</string>
+    <string name="field_port">Порт</string>
+    <string name="field_connection">Подключение</string>
+    <string name="field_ipp_path">Путь IPP</string>
+    <string name="field_driver_profile">Драйвер / профиль модели</string>
+    <string name="spinner_choose_profile">Выбери совместимый профиль…</string>
+    <string name="edit_profile_hint">Выбери профиль своей модели либо универсальный драйвер, который поддерживает принтер.</string>
+    <string name="dialog_save_printer_title">Сохранить выбранный принтер</string>
+    <string name="dialog_edit_printer_title">Настройки принтера</string>
+    <string name="err_choose_driver">Выбери драйвер для модели</string>
+    <string name="err_ipp_requires_pdf_select">Для IPP/IPPS выбери PDF Direct</string>
+
+    <string name="drivers_engines_title">Движки уже установлены</string>
+    <string name="drivers_engines_list">Samsung SPL/QPDL 0x11 · PCL 5 Mono · PostScript Level 2 · PDF Direct. Все работают на телефоне.</string>
+    <string name="drivers_profile_note">Профиль задаёт параметры модели; он не добавляет новый язык печати. Windows-драйверы .exe и .dll не поддерживаются.</string>
+    <string name="btn_import_profile">Импорт профиля JSON или PPD</string>
+    <string name="drivers_installed_title">Установленные профили</string>
+    <string name="drivers_catalog_title">Каталог OpenPrinting / SpliX</string>
+    <string name="drivers_catalog_desc">Скачиваются только совместимые монохромные профили. Контрольная сумма проверяется. Цветной SPL, JBIG, CAPT, PCL XL и фирменные GDI пока не поддерживаются.</string>
+    <string name="err_catalog_unavailable">Каталог недоступен: %1$s</string>
+    <string name="btn_licenses">Лицензии и исходники</string>
+    <string name="toast_downloading_profile">Скачиваю профиль…</string>
+    <string name="toast_profile_installed">Профиль установлен: %1$s</string>
+    <string name="err_file_not_found">Файл не найден</string>
+    <string name="profile_source_ppd_import">Импорт PPD</string>
+    <string name="dialog_install_profile_title">Установить профиль?</string>
+    <string name="dialog_install_profile_msg">%1$s\nДвижок: %2$s</string>
+
+    <string name="journal_last_job_title">Последнее задание</string>
+    <string name="journal_raw_note">Статус «отправлено» означает, что данные переданы принтеру. У RAW нет универсального подтверждения выхода листа.</string>
+    <string name="journal_service_title">Служба и системный список</string>
+    <string name="journal_service_summary_enabled">Служба включена · сохранено принтеров: %1$d</string>
+    <string name="journal_service_summary_disabled">Служба выключена · сохранено принтеров: %1$d</string>
+    <string name="btn_copy_diagnostics">Скопировать диагностику</string>
+    <string name="diagnostics_clipboard_text">Android %1$s / %2$s %3$s\nСлужба включена: %4$b\nСохранено принтеров: %5$d\n%6$s</string>
+    <string name="toast_diagnostics_copied">Диагностика скопирована</string>
+    <string name="journal_no_jobs">Заданий пока нет</string>
+    <string name="journal_no_service_history">Android ещё не запускал службу печати. Открой системный список принтеров, затем обнови этот журнал.</string>
+
+    <string name="dialog_connection_ok_title">Связь есть</string>
+    <string name="dialog_connection_ok_msg">%1$s:%2$d отвечает. Теперь можно отправить документ через меню «Печать».</string>
+    <string name="err_no_connection">Нет связи с %1$s:%2$d. Проверь сеть Wi-Fi и питание принтера.</string>
+    <string name="dialog_error_title">Не получилось</string>
+
+    <string name="manual_search_note">Проверяем только доступность порта. Пробные страницы и команды печати не отправляются.</string>
+    <string name="dialog_manual_search_title">Найти по адресу</string>
+    <string name="toast_check_address_port">Проверь адрес и порт</string>
+    <string name="status_searching">Поиск…</string>
+    <string name="found_device_name">Устройство %1$s</string>
+    <string name="dialog_choose_found_device_title">Выбери найденное устройство</string>
+    <string name="err_port_unreachable">Порт недоступен. Проверь адрес, сеть и питание устройства.</string>
+
+    <string name="discover_status_searching">Идёт поиск в локальной сети…</string>
+    <string name="discover_hint">Выбери принтер в списке, затем сохрани. Если устройство не объявляет себя в сети, воспользуйся ручным поиском.</string>
+    <string name="dialog_choose_found_printer_title">Выбери найденный принтер</string>
+    <string name="discover_status_found_more">Найдено: %1$d. Поиск продолжается…</string>
+    <string name="discover_status_none">Принтеры не объявлены в этой сети. Попробуй ручной поиск.</string>
+    <string name="discover_status_done">Найдено принтеров: %1$d</string>
+
+    <string name="found_printer_choose_driver">выбери драйвер</string>
+    <string name="found_printer_profile_found">профиль найден</string>
+
+    <string name="service_event_created">Служба создана · Android %1$s</string>
+    <string name="service_event_connected">Android подключился к службе</string>
+    <string name="service_event_disconnected">Android отключился от службы</string>
+    <string name="service_event_discovery_session">Android запросил список принтеров</string>
+    <string name="err_printer_removed">Принтер удалён. Добавь его в LocalPrint.</string>
+    <string name="err_no_document">Android не передал документ</string>
+    <string name="job_sent_result">%1$s: отправлено принтеру, %2$d байт</string>
+    <string name="job_canceled_status">отменено</string>
+    <string name="job_canceled_log">Задание отменено</string>
+    <string name="service_event_prepare_failed">Не удалось подготовить «%1$s»: %2$s: %3$s</string>
+    <string name="printer_desc_check_driver">LocalPrint · проверь драйвер в приложении: %1$s</string>
+    <string name="service_event_published">Передано в Android: %1$d принтер(ов)</string>
+    <string name="service_event_discovery_started">Поиск в системном списке начат</string>
+    <string name="service_event_discovery_stopped">Поиск в системном списке остановлен</string>
+
+    <string name="err_print_canceled">Печать отменена</string>
+    <string name="err_doc_too_large">Документ больше 100 МБ</string>
+    <string name="err_too_many_source_pages">За одно задание поддерживается до 200 страниц</string>
+    <string name="err_too_many_copies_or_pages">Слишком много копий или страниц</string>
+    <string name="err_too_many_pages">Слишком много страниц</string>
+    <string name="err_no_selected_pages">В задании нет выбранных страниц</string>
+    <string name="err_ipp_requires_pdf">IPP/IPPS в этой версии требует профиль PDF Direct</string>
+    <string name="err_ipp_http_status">Сервер IPP: HTTP %1$d</string>
+    <string name="err_ipp_not_ipp">Ответ не является IPP</string>
+    <string name="err_ipp_unexpected_id">Неожиданный идентификатор IPP</string>
+    <string name="err_ipp_rejected">Принтер отклонил задание: IPP 0x%1$04X</string>
+    <string name="err_job_too_large">Задание больше 256 МБ. Раздели документ на части.</string>
+
+    <string name="err_invalid_printer">Проверь адрес, порт и имя принтера. IP вводится без :порта.</string>
+    <string name="err_save_printer_failed">Не удалось сохранить принтер</string>
+    <string name="err_read_profiles_failed">Не удалось прочитать профили</string>
+    <string name="err_profile_not_installed">Профиль принтера не установлен</string>
+    <string name="err_save_profile_failed">Не удалось сохранить профиль</string>
+    <string name="err_file_too_large">Файл слишком большой</string>
+
+    <string name="profile_source_builtin">Встроенный</string>
+    <string name="err_profile_unsupported_engine_or_name">Профиль содержит неподдерживаемый движок или имя</string>
+    <string name="err_profile_unsupported_spl">Этот вариант SPL пока не поддерживается</string>
+    <string name="err_profile_invalid_margins">Некорректные поля профиля</string>
+    <string name="err_ppd_unsupported_features">PPD требует цветной, JBIG или другой движок. Поддерживается монохромный SpliX 0x11, полоса 128.</string>
+    <string name="err_ppd_unsupported">Неподдерживаемый PPD</string>
+    <string name="err_ppd_invalid_header">Некорректный заголовок PPD</string>
+    <string name="err_ppd_no_a4">В PPD нет поддерживаемой геометрии A4</string>
+
+    <string name="err_download_unsupported_source">Источник профиля не поддерживается</string>
+    <string name="err_download_http_status">Источник ответил HTTP %1$d</string>
+    <string name="err_download_too_large">Профиль слишком большой</string>
+    <string name="err_download_checksum_mismatch">Контрольная сумма профиля не совпала</string>
+</resources>

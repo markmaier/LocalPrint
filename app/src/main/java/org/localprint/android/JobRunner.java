@@ -5,6 +5,7 @@ import android.graphics.*;
 import android.graphics.pdf.*;
 import android.os.ParcelFileDescriptor;
 import android.print.*;
+import org.localprint.R;
 import org.localprint.core.*;
 import java.io.*;
 import java.net.*;
@@ -17,13 +18,13 @@ final class JobRunner {
     private final Context context;
     JobRunner(Context c){context=c;}
     void cancel(){canceled.set(true);try{if(connection!=null)connection.close();}catch(IOException ignored){}if(http!=null)http.disconnect();}
-    void check()throws IOException{if(canceled.get()||Thread.currentThread().isInterrupted())throw new IOException("Печать отменена");}
+    void check()throws IOException{if(canceled.get()||Thread.currentThread().isInterrupted())throw new IOException(context.getString(R.string.err_print_canceled));}
     long run(ParcelFileDescriptor data,PrintJobInfo info,Store.Printer printer,Profile profile)throws Exception{
         File pdf=File.createTempFile("input-",".pdf",context.getCacheDir()),encoded=File.createTempFile("output-",".prn",context.getCacheDir());
         try{
             try(InputStream in=new ParcelFileDescriptor.AutoCloseInputStream(data);OutputStream out=new FileOutputStream(pdf)){
                 byte[] b=new byte[32768];int n;long size=0;
-                while((n=in.read(b))!=-1){check();size+=n;if(size>100L*1024*1024)throw new IOException("Документ больше 100 МБ");out.write(b,0,n);}
+                while((n=in.read(b))!=-1){check();size+=n;if(size>100L*1024*1024)throw new IOException(context.getString(R.string.err_doc_too_large));out.write(b,0,n);}
             }
             encode(pdf,encoded,info,profile);
             check();send(encoded,printer,profile,info.getAttributes());return encoded.length();
@@ -42,21 +43,21 @@ final class JobRunner {
         o.check();
         int width=((int)Math.ceil(o.widthPoints*o.dpi/72.0)+7)&~7,height=(int)Math.ceil(o.heightPoints*o.dpi/72.0);
         try(ParcelFileDescriptor fd=ParcelFileDescriptor.open(pdf,ParcelFileDescriptor.MODE_READ_ONLY);PdfRenderer renderer=new PdfRenderer(fd);
-            OutputStream out=new LimitedOutput(new BufferedOutputStream(new FileOutputStream(encoded)))){
-            if(renderer.getPageCount()>200)throw new IOException("За одно задание поддерживается до 200 страниц");
-            int copies=info.getCopies();if(copies<1||copies>99||(long)copies*renderer.getPageCount()>500)throw new IOException("Слишком много копий или страниц");
+            OutputStream out=new LimitedOutput(new BufferedOutputStream(new FileOutputStream(encoded)),context.getString(R.string.err_job_too_large))){
+            if(renderer.getPageCount()>200)throw new IOException(context.getString(R.string.err_too_many_source_pages));
+            int copies=info.getCopies();if(copies<1||copies>99||(long)copies*renderer.getPageCount()>500)throw new IOException(context.getString(R.string.err_too_many_copies_or_pages));
             Driver driver=profile.engine.equals("spl")?new QpdlDriver():profile.engine.equals("pcl5")?new Pcl5Driver():profile.engine.equals("pdf")?new PdfDriver():new PostScriptDriver();
             {
                 driver.begin(out,o);
                 int outputPage=0;
                 for(int c=0;c<copies;c++)for(int p=0;p<renderer.getPageCount();p++){
                     if(!selected(p,info.getPages()))continue;check();
-                    if(outputPage++>=500)throw new IOException("Слишком много страниц");
+                    if(outputPage++>=500)throw new IOException(context.getString(R.string.err_too_many_pages));
                     try(PdfRaster raster=new PdfRaster(renderer.openPage(p),width,height)){
                         driver.page(out,raster,o);
                     }
                 }
-                if(outputPage==0)throw new IOException("В задании нет выбранных страниц");
+                if(outputPage==0)throw new IOException(context.getString(R.string.err_no_selected_pages));
                 driver.end(out);
             }
         }
@@ -71,7 +72,7 @@ final class JobRunner {
                 try(OutputStream out=new BufferedOutputStream(socket.getOutputStream());InputStream in=new FileInputStream(data)){copy(in,out);out.flush();socket.shutdownOutput();}
             }finally{timer.cancel();socket.close();connection=null;}
         }else{
-            if(!profile.engine.equals("pdf"))throw new IOException("IPP/IPPS в этой версии требует профиль PDF Direct");
+            if(!profile.engine.equals("pdf"))throw new IOException(context.getString(R.string.err_ipp_requires_pdf));
             String scheme=p.transport.equals("ipps")?"https":"http";
             URL url=new URI(scheme,null,p.host,p.port,p.path,null,null).toURL();
             http=(HttpURLConnection)url.openConnection();http.setConnectTimeout(7000);http.setReadTimeout(30000);http.setInstanceFollowRedirects(false);
@@ -82,16 +83,22 @@ final class JobRunner {
             byte[] header=IppProtocol.printJob(uri,"application/pdf",media);http.setFixedLengthStreamingMode(data.length()+header.length);
             try{
                 try(OutputStream out=http.getOutputStream();InputStream in=new FileInputStream(data)){out.write(header);copy(in,out);}
-                int status=http.getResponseCode();if(status!=200)throw new IOException("Сервер IPP: HTTP "+status);
+                int status=http.getResponseCode();if(status!=200)throw new IOException(context.getString(R.string.err_ipp_http_status,status));
                 try(InputStream in=http.getInputStream()){IppProtocol.readStatus(in);}
+                catch(IppProtocol.IppException e){
+                    if(e.kind==IppProtocol.IppException.Kind.NOT_IPP)throw new IOException(context.getString(R.string.err_ipp_not_ipp),e);
+                    if(e.kind==IppProtocol.IppException.Kind.UNEXPECTED_REQUEST_ID)throw new IOException(context.getString(R.string.err_ipp_unexpected_id),e);
+                    throw new IOException(context.getString(R.string.err_ipp_rejected,e.statusCode),e);
+                }
             }finally{http.disconnect();http=null;}
         }
     }
     private void copy(InputStream in,OutputStream out)throws IOException{byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1){check();out.write(b,0,n);}}
     private static final class LimitedOutput extends FilterOutputStream{
+        private final String tooLargeMessage;
         private long size;
-        LimitedOutput(OutputStream out){super(out);}
-        private void count(int n)throws IOException{size+=n;if(size>256L*1024*1024)throw new IOException("Задание больше 256 МБ. Раздели документ на части.");}
+        LimitedOutput(OutputStream out,String tooLargeMessage){super(out);this.tooLargeMessage=tooLargeMessage;}
+        private void count(int n)throws IOException{size+=n;if(size>256L*1024*1024)throw new IOException(tooLargeMessage);}
         @Override public void write(int b)throws IOException{count(1);out.write(b);}
         @Override public void write(byte[] b,int off,int len)throws IOException{count(len);out.write(b,off,len);}
     }

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Download the exact official Google build packages; no global SDK changes."""
 from pathlib import Path
-import concurrent.futures, hashlib, urllib.request, zipfile
+import concurrent.futures, hashlib, sys, urllib.request, zipfile
 
 ROOT=Path(__file__).resolve().parents[1]/'.toolchain'
+BUILD_TOOLS=('build-tools_r36_linux.zip','b0b6376977657e8ad9b969bacf4093601da2c6fb') if sys.platform.startswith('linux') else ('build-tools_r36_macosx.zip','199ae0047ee61e842f8ee0c6d3918e44fb9a1f83')
 PACKAGES=[
     ('platform-36_r02.zip','2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576'),
-    ('build-tools_r36_macosx.zip','199ae0047ee61e842f8ee0c6d3918e44fb9a1f83'),
+    BUILD_TOOLS,
 ]
 def install(item):
     name,expected=item;archive=ROOT/name

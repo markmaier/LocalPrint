@@ -5,6 +5,7 @@ import android.os.*;
 import android.print.*;
 import android.printservice.*;
 import android.printservice.PrintJob;
+import org.localprint.R;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -15,28 +16,28 @@ public final class LocalPrintService extends PrintService {
     private final Map<PrintJob,Future<?>> futures=new HashMap<>();
     private final Map<PrintJob,ParcelFileDescriptor> descriptors=new HashMap<>();
     private Store store;
-    @Override public void onCreate(){super.onCreate();store=new Store(this);store.serviceEvent("Служба создана · Android "+Build.VERSION.RELEASE);}
-    @Override protected void onConnected(){super.onConnected();store.serviceEvent("Android подключился к службе");}
-    @Override protected void onDisconnected(){store.serviceEvent("Android отключился от службы");super.onDisconnected();}
-    @Override protected PrinterDiscoverySession onCreatePrinterDiscoverySession(){store.serviceEvent("Android запросил список принтеров");return new Session();}
+    @Override public void onCreate(){super.onCreate();store=new Store(this);store.serviceEvent(getString(R.string.service_event_created,Build.VERSION.RELEASE));}
+    @Override protected void onConnected(){super.onConnected();store.serviceEvent(getString(R.string.service_event_connected));}
+    @Override protected void onDisconnected(){store.serviceEvent(getString(R.string.service_event_disconnected));super.onDisconnected();}
+    @Override protected PrinterDiscoverySession onCreatePrinterDiscoverySession(){store.serviceEvent(getString(R.string.service_event_discovery_session));return new Session();}
     @Override protected void onPrintJobQueued(PrintJob job){
         Store.Printer printer=null;
         PrintJobInfo info=job.getInfo();
         for(Store.Printer p:store.printers())if(generatePrinterId(p.id).equals(info.getPrinterId()))printer=p;
-        if(printer==null){job.fail("Принтер удалён. Добавь его в LocalPrint.");return;}
+        if(printer==null){job.fail(getString(R.string.err_printer_removed));return;}
         Profile profile;
         try{profile=store.profile(printer.profile);}catch(Exception e){job.fail(e.getMessage());return;}
         if(!job.start())return;
         ParcelFileDescriptor data=job.getDocument().getData();
-        if(data==null){job.fail("Android не передал документ");return;}
+        if(data==null){job.fail(getString(R.string.err_no_document));return;}
         JobRunner runner=new JobRunner(this);jobs.put(job,runner);descriptors.put(job,data);final Store.Printer target=printer;
         Future<?> future=workers.submit(()->{
             String result;
             try{
-                long bytes=runner.run(data,info,target,profile);result=target.name+": отправлено принтеру, "+bytes+" байт";
+                long bytes=runner.run(data,info,target,profile);result=getString(R.string.job_sent_result,target.name,bytes);
                 main.post(()->{if(!runner.canceled.get())job.complete();});
             }catch(Exception|OutOfMemoryError e){
-                result=target.name+": "+(runner.canceled.get()?"отменено":e.getClass().getSimpleName()+": "+e.getMessage());
+                result=target.name+": "+(runner.canceled.get()?getString(R.string.job_canceled_status):e.getClass().getSimpleName()+": "+e.getMessage());
                 final String message=result;main.post(()->{if(!runner.canceled.get())job.fail(message);});
             }finally{
                 try{data.close();}catch(Exception ignored){}
@@ -50,7 +51,7 @@ public final class LocalPrintService extends PrintService {
         JobRunner runner=jobs.get(job);if(runner!=null)runner.cancel();
         Future<?> f=futures.remove(job);if(f!=null)f.cancel(true);
         ParcelFileDescriptor data=descriptors.remove(job);if(data!=null)try{data.close();}catch(Exception ignored){}
-        jobs.remove(job);job.cancel();store.log("Задание отменено");
+        jobs.remove(job);job.cancel();store.log(getString(R.string.job_canceled_log));
     }
     @Override public void onDestroy(){for(JobRunner r:jobs.values())r.cancel();for(ParcelFileDescriptor d:descriptors.values())try{d.close();}catch(Exception ignored){}workers.shutdownNow();super.onDestroy();}
     private final class Session extends PrinterDiscoverySession {
@@ -76,20 +77,20 @@ public final class LocalPrintService extends PrintService {
                         .setDescription("LocalPrint · "+p.host+":"+p.port+" · "+profile.name).setCapabilities(caps.build()).build());
                     current.add(id);
                 }catch(Exception e){
-                    store.serviceEvent("Не удалось подготовить «"+p.name+"»: "+e.getClass().getSimpleName()+": "+e.getMessage());
+                    store.serviceEvent(getString(R.string.service_event_prepare_failed,p.name,e.getClass().getSimpleName(),e.getMessage()));
                     // A broken/missing profile must not silently hide a saved printer.
                     PrinterId id=generatePrinterId(p.id);
                     all.add(new PrinterInfo.Builder(id,p.name,PrinterInfo.STATUS_UNAVAILABLE)
-                        .setDescription("LocalPrint · проверь драйвер в приложении: "+e.getMessage()).build());
+                        .setDescription(getString(R.string.printer_desc_check_driver,e.getMessage())).build());
                     current.add(id);
                 }
             }
             List<PrinterId> removed=new ArrayList<>(published);removed.removeAll(current);if(!removed.isEmpty())removePrinters(removed);
             if(!all.isEmpty())addPrinters(all);published.clear();published.addAll(current);
-            store.serviceEvent("Передано в Android: "+all.size()+" принтер(ов)");
+            store.serviceEvent(getString(R.string.service_event_published,all.size()));
         }
-        @Override public void onStartPrinterDiscovery(List<PrinterId> priorityList){store.serviceEvent("Поиск в системном списке начат");publish();}
-        @Override public void onStopPrinterDiscovery(){store.serviceEvent("Поиск в системном списке остановлен");}
+        @Override public void onStartPrinterDiscovery(List<PrinterId> priorityList){store.serviceEvent(getString(R.string.service_event_discovery_started));publish();}
+        @Override public void onStopPrinterDiscovery(){store.serviceEvent(getString(R.string.service_event_discovery_stopped));}
         @Override public void onValidatePrinters(List<PrinterId> ids){publish();}
         @Override public void onStartPrinterStateTracking(PrinterId id){publish();}
         @Override public void onStopPrinterStateTracking(PrinterId id){}

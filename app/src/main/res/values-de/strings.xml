@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LocalPrint</string>
+    <string name="subtitle">Direkt drucken. Ohne Computer.</string>
+
+    <string name="tab_printers">Drucker</string>
+    <string name="tab_drivers">Treiber</string>
+    <string name="tab_journal">Protokoll</string>
+
+    <string name="printers_search_title">Suchen → auswählen → speichern</string>
+    <string name="printers_search_desc">Finde einen Drucker automatisch im Netzwerk oder gib seine Adresse manuell ein. Prüfe nach der Auswahl den Treiber und speichere den Drucker.</string>
+    <string name="btn_find_auto">Automatisch suchen</string>
+    <string name="btn_find_manual">Manuell suchen</string>
+    <string name="printers_empty_title">Noch keine gespeicherten Drucker</string>
+    <string name="printers_empty_desc">Suchen und Speichern senden keine Druckaufträge. Gespeicherte Drucker erscheinen im normalen Android-Druckmenü.</string>
+    <string name="printer_choose_installed_profile">Installiertes Profil auswählen</string>
+
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_test_connection">Verbindung testen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_install">Installieren</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_ok">OK</string>
+    <string name="action_find">Suchen</string>
+    <string name="action_manual">Manuell</string>
+    <string name="btn_refresh">Aktualisieren</string>
+
+    <string name="confirm_delete_printer">„%1$s“ aus LocalPrint entfernen?</string>
+    <string name="service_status_enabled">Druckdienst ist aktiviert</string>
+    <string name="service_status_disabled">Druckdienst aktivieren</string>
+    <string name="service_intro_desc">Aktiviere LocalPrint nach dem Speichern des Druckers in den Einstellungen. Dokumente sendest du über das Menü „Drucken“ der jeweiligen App.</string>
+    <string name="btn_open_print_settings">Druckeinstellungen öffnen</string>
+    <string name="footer_info">Version 0.1.1 · A4, A5, Letter, Legal · Schwarzweißdruck · einseitig. Daten werden über das lokale Netzwerk gesendet.</string>
+
+    <string name="field_name">Name</string>
+    <string name="field_host">IP oder Hostname — ohne :Port</string>
+    <string name="field_port">Port</string>
+    <string name="field_connection">Verbindung</string>
+    <string name="field_ipp_path">IPP-Pfad</string>
+    <string name="field_driver_profile">Treiber / Modellprofil</string>
+    <string name="spinner_choose_profile">Kompatibles Profil auswählen…</string>
+    <string name="edit_profile_hint">Wähle das Profil für dein Modell oder einen universellen Treiber, den dein Drucker unterstützt.</string>
+    <string name="dialog_save_printer_title">Ausgewählten Drucker speichern</string>
+    <string name="dialog_edit_printer_title">Druckereinstellungen</string>
+    <string name="err_choose_driver">Bitte einen Treiber für das Modell auswählen</string>
+    <string name="err_ipp_requires_pdf_select">Für IPP/IPPS bitte PDF Direct auswählen</string>
+
+    <string name="drivers_engines_title">Treiber-Engines bereits integriert</string>
+    <string name="drivers_engines_list">Samsung SPL/QPDL 0x11 · PCL 5 Mono · PostScript Level 2 · PDF Direct. Alle laufen direkt auf dem Telefon.</string>
+    <string name="drivers_profile_note">Ein Profil legt Modellparameter fest; es fügt keine neue Druckersprache hinzu. Windows-Treiber (.exe und .dll) werden nicht unterstützt.</string>
+    <string name="btn_import_profile">JSON- oder PPD-Profil importieren</string>
+    <string name="drivers_installed_title">Installierte Profile</string>
+    <string name="drivers_catalog_title">OpenPrinting-/SpliX-Katalog</string>
+    <string name="drivers_catalog_desc">Es werden nur kompatible Schwarzweiß-Profile heruntergeladen. Die Prüfsumme wird verifiziert. Farb-SPL, JBIG, CAPT, PCL XL und proprietäres GDI werden noch nicht unterstützt.</string>
+    <string name="err_catalog_unavailable">Katalog nicht verfügbar: %1$s</string>
+    <string name="btn_licenses">Lizenzen und Quellcode</string>
+    <string name="toast_downloading_profile">Profil wird heruntergeladen…</string>
+    <string name="toast_profile_installed">Profil installiert: %1$s</string>
+    <string name="err_file_not_found">Datei nicht gefunden</string>
+    <string name="profile_source_ppd_import">PPD-Import</string>
+    <string name="dialog_install_profile_title">Profil installieren?</string>
+    <string name="dialog_install_profile_msg">%1$s\nEngine: %2$s</string>
+
+    <string name="journal_last_job_title">Letzter Druckauftrag</string>
+    <string name="journal_raw_note">Der Status „gesendet“ bedeutet, dass die Daten an den Drucker übertragen wurden. RAW bietet keine allgemeine Bestätigung über den Papierauswurf.</string>
+    <string name="journal_service_title">Dienst und Systemliste</string>
+    <string name="journal_service_summary_enabled">Dienst aktiviert · gespeicherte Drucker: %1$d</string>
+    <string name="journal_service_summary_disabled">Dienst deaktiviert · gespeicherte Drucker: %1$d</string>
+    <string name="btn_copy_diagnostics">Diagnose kopieren</string>
+    <string name="diagnostics_clipboard_text">Android %1$s / %2$s %3$s\nDienst aktiviert: %4$b\nGespeicherte Drucker: %5$d\n%6$s</string>
+    <string name="toast_diagnostics_copied">Diagnose kopiert</string>
+    <string name="journal_no_jobs">Noch keine Druckaufträge</string>
+    <string name="journal_no_service_history">Android hat den Druckdienst noch nicht gestartet. Öffne die Systemdruckerliste und aktualisiere dann dieses Protokoll.</string>
+
+    <string name="dialog_connection_ok_title">Verbindung hergestellt</string>
+    <string name="dialog_connection_ok_msg">%1$s:%2$d antwortet. Du kannst jetzt ein Dokument über das Menü „Drucken“ senden.</string>
+    <string name="err_no_connection">Keine Verbindung zu %1$s:%2$d. Prüfe das WLAN und die Stromversorgung des Druckers.</string>
+    <string name="dialog_error_title">Fehlgeschlagen</string>
+
+    <string name="manual_search_note">Es wird nur die Erreichbarkeit des Ports geprüft. Es werden keine Testseiten oder Druckbefehle gesendet.</string>
+    <string name="dialog_manual_search_title">Über Adresse suchen</string>
+    <string name="toast_check_address_port">Adresse und Port prüfen</string>
+    <string name="status_searching">Suche…</string>
+    <string name="found_device_name">Gerät %1$s</string>
+    <string name="dialog_choose_found_device_title">Gefundenes Gerät auswählen</string>
+    <string name="err_port_unreachable">Port nicht erreichbar. Prüfe Adresse, Netzwerk und Stromversorgung des Geräts.</string>
+
+    <string name="discover_status_searching">Suche im lokalen Netzwerk…</string>
+    <string name="discover_hint">Wähle einen Drucker aus der Liste und speichere ihn. Falls das Gerät sich nicht im Netzwerk ankündigt, nutze die manuelle Suche.</string>
+    <string name="dialog_choose_found_printer_title">Gefundenen Drucker auswählen</string>
+    <string name="discover_status_found_more">Gefunden: %1$d. Suche läuft weiter…</string>
+    <string name="discover_status_none">Keine Drucker in diesem Netzwerk gefunden. Versuche die manuelle Suche.</string>
+    <string name="discover_status_done">Gefundene Drucker: %1$d</string>
+
+    <string name="found_printer_choose_driver">Treiber wählen</string>
+    <string name="found_printer_profile_found">Profil erkannt</string>
+
+    <string name="service_event_created">Dienst erstellt · Android %1$s</string>
+    <string name="service_event_connected">Android mit Dienst verbunden</string>
+    <string name="service_event_disconnected">Android vom Dienst getrennt</string>
+    <string name="service_event_discovery_session">Android hat Druckerliste angefordert</string>
+    <string name="err_printer_removed">Drucker wurde entfernt. Füge ihn in LocalPrint wieder hinzu.</string>
+    <string name="err_no_document">Android hat kein Dokument übergeben</string>
+    <string name="job_sent_result">%1$s: an Drucker gesendet, %2$d Bytes</string>
+    <string name="job_canceled_status">abgebrochen</string>
+    <string name="job_canceled_log">Auftrag abgebrochen</string>
+    <string name="service_event_prepare_failed">„%1$s“ konnte nicht vorbereitet werden: %2$s: %3$s</string>
+    <string name="printer_desc_check_driver">LocalPrint · Treiber in der App prüfen: %1$s</string>
+    <string name="service_event_published">An Android übergeben: %1$d Drucker</string>
+    <string name="service_event_discovery_started">Suche in der Systemdruckerliste gestartet</string>
+    <string name="service_event_discovery_stopped">Suche in der Systemdruckerliste gestoppt</string>
+
+    <string name="err_print_canceled">Druck abgebrochen</string>
+    <string name="err_doc_too_large">Dokument ist größer als 100 MB</string>
+    <string name="err_too_many_source_pages">Pro Auftrag werden bis zu 200 Seiten unterstützt</string>
+    <string name="err_too_many_copies_or_pages">Zu viele Kopien oder Seiten</string>
+    <string name="err_too_many_pages">Zu viele Seiten</string>
+    <string name="err_no_selected_pages">Keine Seiten im Auftrag ausgewählt</string>
+    <string name="err_ipp_requires_pdf">IPP/IPPS erfordert in dieser Version ein PDF-Direct-Profil</string>
+    <string name="err_ipp_http_status">IPP-Server: HTTP %1$d</string>
+    <string name="err_ipp_not_ipp">Antwort ist kein IPP</string>
+    <string name="err_ipp_unexpected_id">Unerwartete IPP-Anfrage-ID</string>
+    <string name="err_ipp_rejected">Drucker hat Auftrag abgelehnt: IPP 0x%1$04X</string>
+    <string name="err_job_too_large">Druckauftrag überschreitet 256 MB. Teile das Dokument auf.</string>
+
+    <string name="err_invalid_printer">Prüfe Adresse, Port und Namen des Druckers. Gib die IP ohne :Port ein.</string>
+    <string name="err_save_printer_failed">Drucker konnte nicht gespeichert werden</string>
+    <string name="err_read_profiles_failed">Profile konnten nicht gelesen werden</string>
+    <string name="err_profile_not_installed">Druckerprofil ist nicht installiert</string>
+    <string name="err_save_profile_failed">Profil konnte nicht gespeichert werden</string>
+    <string name="err_file_too_large">Datei ist zu groß</string>
+
+    <string name="profile_source_builtin">Integriert</string>
+    <string name="err_profile_unsupported_engine_or_name">Profil enthält eine nicht unterstützte Engine oder einen ungültigen Namen</string>
+    <string name="err_profile_unsupported_spl">Diese SPL-Variante wird noch nicht unterstützt</string>
+    <string name="err_profile_invalid_margins">Ungültige Profilränder</string>
+    <string name="err_ppd_unsupported_features">PPD erfordert Farbe, JBIG oder eine andere Engine. Unterstützt wird nur Schwarzweiß-SpliX 0x11 mit Bandgröße 128.</string>
+    <string name="err_ppd_unsupported">Nicht unterstützte PPD-Datei</string>
+    <string name="err_ppd_invalid_header">Ungültiger PPD-Header</string>
+    <string name="err_ppd_no_a4">PPD enthält keine unterstützte A4-Geometrie</string>
+
+    <string name="err_download_unsupported_source">Profilquelle wird nicht unterstützt</string>
+    <string name="err_download_http_status">Quelle antwortete mit HTTP %1$d</string>
+    <string name="err_download_too_large">Profil ist zu groß</string>
+    <string name="err_download_checksum_mismatch">Prüfsumme des Profils stimmt nicht überein</string>
+</resources>
